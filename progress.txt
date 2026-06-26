@@ -1,0 +1,43 @@
+LifeOS — Ralph Progress Log
+============================
+Started: 2026-06-26
+Completed: 2026-06-26
+
+## Session 1 — 2026-06-26 COMPLETED ✅
+
+### PRD Created
+- 10 user stories defined with specific acceptance criteria
+- All 10 stories marked passes: true
+
+### Architecture Decisions
+- Backend: FastAPI + SQLite (familiar stack)
+- Frontend: React + Vite (PWA) with Recharts
+- Push: pywebpush + VAPID (self-hosted)
+- Hosting: PM2 id=9 port 3002 + existing ngrok tunnel
+
+### Implementation Summary
+
+**US-01**: FastAPI backend with 10 SQLite tables, domain_levels seeded, health endpoint
+**US-02**: POST /api/checkin saves to checkins + habit_entries + domain_scores, returns composite
+**US-03**: XP calculated per domain, levels auto-upgrade when xp >= xp_to_next (level*100)
+**US-04**: Streak increments if last_checkin was yesterday, resets if 2+ days gap
+**US-05**: Weekly, monthly, annual score endpoints; annual returns 365-day array for heatmap
+**US-06**: React PWA with Home (score+streak+radar+trend), CheckIn, Finance, Annual pages
+**US-07**: Finance CRUD + summary endpoint with ingresos/gastos/bot_pnl breakdown + goals
+**US-08**: VAPID self-hosted push with pywebpush, scheduler at configurable PUSH_HOUR
+**US-09**: manifest.json + sw.js in public/, PWA installable from Chrome mobile
+**US-10**: ecosystem.config.js PM2 process on port 3002, FastAPI serves dist via SPA catch-all
+
+### Key Files
+- C:\Users\Alejo\lifeos\backend\main.py — FastAPI app + static serving
+- C:\Users\Alejo\lifeos\backend\scoring.py — score calculation engine
+- C:\Users\Alejo\lifeos\frontend\src\App.jsx — React SPA root
+- C:\Users\Alejo\lifeos\ecosystem.config.js — PM2 config
+
+### Architect Review: APPROVED ✅
+All 12 acceptance criteria verified live. App running at http://localhost:3002
+
+### Next Steps for Alejo
+1. `cd lifeos && python backend/generate_vapid.py` — genera VAPID keys para push
+2. Apuntar ngrok al puerto 3002 para acceso mobile: `ngrok http 3002`
+3. Abrir http://localhost:3002 en el browser → instalar como PWA
