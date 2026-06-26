@@ -34,12 +34,19 @@ def get_summary(month: str = Query(default=None)):
         ingresos = totals.get("ingreso", 0)
         gastos = totals.get("gasto", 0)
         bot_pnl = totals.get("bot_pnl", 0)
+        cat_rows = conn.execute(
+            "SELECT category, SUM(amount) as total FROM finance_entries WHERE month=? AND type='gasto' GROUP BY category ORDER BY total DESC",
+            (month,)
+        ).fetchall()
+        category_breakdown = [{"category": r["category"] or "Otros", "amount": round(r["total"], 2)} for r in cat_rows]
+
         return {
             "month": month,
             "ingresos_total": ingresos,
             "gastos_total": gastos,
             "bot_pnl_total": bot_pnl,
             "saldo_neto": ingresos - gastos + bot_pnl,
+            "category_breakdown": category_breakdown,
         }
     finally:
         conn.close()

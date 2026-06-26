@@ -15,6 +15,7 @@ from backend.routers.scores import router as scores_router
 from backend.routers.finance import router as finance_router
 from backend.routers.push import router as push_router
 from backend.routers.tasks import router as tasks_router
+from backend.routers.demo import router as demo_router
 
 # Load .env
 try:
@@ -53,6 +54,7 @@ app.include_router(scores_router)
 app.include_router(finance_router)
 app.include_router(push_router)
 app.include_router(tasks_router)
+app.include_router(demo_router)
 
 
 @app.get("/api/health")

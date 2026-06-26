@@ -35,4 +35,5 @@ export const api = {
   projects: () => req("/api/projects"),
   pushPublicKey: () => req("/api/push/public-key").catch(() => null),
   subscribePush: (sub) => req("/api/push/subscribe", { method: "POST", body: JSON.stringify(sub) }),
+  demoSeed: () => req("/api/demo-seed", { method: "POST" }),
 };

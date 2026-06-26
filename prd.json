@@ -1,147 +1,86 @@
 {
-  "project": "LifeOS",
-  "description": "PWA móvil-first gamificada tipo Duolingo para tracking de métricas personales (hábitos + tareas + finanzas)",
-  "directory": "C:\\Users\\Alejo\\lifeos",
-  "created": "2026-06-26",
+  "version": "2",
+  "project": "LifeOS v2 — Premium Dashboard Upgrade",
   "stories": [
     {
       "id": "US-01",
-      "title": "FastAPI backend + SQLite schema",
-      "description": "Scaffolding completo del backend: FastAPI app, modelos SQLite, migraciones y endpoints base",
-      "passes": true,
-      "priority": 1,
+      "title": "CSS layout utilities for responsive desktop layout",
       "acceptanceCriteria": [
-        "Archivo C:\\Users\\Alejo\\lifeos\\backend\\main.py existe y arranca con uvicorn sin errores",
-        "Archivo C:\\Users\\Alejo\\lifeos\\backend\\database.py existe con función get_db() que devuelve conexión SQLite",
-        "Tablas creadas: checkins, habit_entries, domain_scores, domain_levels, streaks, finance_entries, finance_goals, tasks, projects, push_subscriptions",
-        "GET /api/health retorna {status: 'ok'} con HTTP 200",
-        "requirements.txt existe con fastapi, uvicorn, pywebpush, python-dotenv, apscheduler"
-      ]
+        "index.css has .sidebar, .bottom-nav, .main-content classes with media queries",
+        "Desktop (≥1024px): sidebar visible, bottom-nav hidden, main-content has margin-left: 240px",
+        "Design tokens (CSS vars) defined: --bg-base, --bg-surface, --bg-elevated, --border, --text, --text-muted"
+      ],
+      "passes": false
     },
     {
       "id": "US-02",
-      "title": "Daily check-in API",
-      "description": "Endpoint POST /api/checkin que acepta respuestas del check-in diario y guarda en SQLite",
-      "passes": true,
-      "priority": 2,
+      "title": "Desktop sidebar + responsive layout in App.jsx",
       "acceptanceCriteria": [
-        "POST /api/checkin acepta JSON con campos: date, salud (dict), foco (dict), dinero (dict), contenido (dict)",
-        "POST /api/checkin devuelve {checkin_id, date, domain_scores, composite_score, xp_earned, streak} con HTTP 201",
-        "GET /api/checkin/today devuelve el checkin de hoy si existe, o null si no",
-        "GET /api/checkin/history?days=30 devuelve array de últimos N checkins con scores",
-        "Si ya existe un checkin para hoy, PUT /api/checkin/:id permite actualizarlo"
-      ]
+        "App.jsx renders fixed left sidebar (240px) on desktop using lucide-react icons",
+        "Sidebar shows streak count, current score, and Load Demo Data button",
+        "Mobile renders bottom navigation bar (unchanged UX)",
+        "No maxWidth 480px cap on desktop"
+      ],
+      "passes": false
     },
     {
       "id": "US-03",
-      "title": "XP + Domain Level system",
-      "description": "Sistema de XP por dominio y niveles que suben automáticamente",
-      "passes": true,
-      "priority": 3,
+      "title": "Home dashboard redesign with SVG gauge + multiple charts",
       "acceptanceCriteria": [
-        "Cada dominio (salud/foco/dinero/contenido) tiene nivel independiente en tabla domain_levels",
-        "Al hacer POST /api/checkin, el XP se calcula por cada dominio según preguntas completadas",
-        "GET /api/levels devuelve {salud: {level, xp, xp_to_next}, foco: {...}, dinero: {...}, contenido: {...}}",
-        "Nivel sube automáticamente cuando xp >= xp_to_next (fórmula: xp_to_next = level * 100)",
-        "GET /api/levels/history devuelve historial de subidas de nivel con fecha"
-      ]
+        "4 stat cards at top: Today Score, Streak, Best Domain, Total XP",
+        "SVG semicircle gauge renders composite score with color from scoreToColor",
+        "AreaChart with gradient fill shows 30-day score trend",
+        "Domain cards render in 2-col mobile / 4-col desktop grid"
+      ],
+      "passes": false
     },
     {
       "id": "US-04",
-      "title": "Streak tracking",
-      "description": "Racha diaria que se mantiene si el check-in se hace antes de las 23:59",
-      "passes": true,
-      "priority": 4,
+      "title": "MonthlyStrip.jsx — 12-month overview with SVG sparklines",
       "acceptanceCriteria": [
-        "GET /api/streak devuelve {current_streak, longest_streak, last_checkin_date, streak_active_today}",
-        "Al hacer POST /api/checkin en un día nuevo, el streak se incrementa si el último checkin fue ayer",
-        "Si el último checkin fue hace 2+ días, el streak se resetea a 1",
-        "streak_active_today = true si ya hay checkin para hoy",
-        "longest_streak se actualiza si current_streak lo supera"
-      ]
+        "MonthlyStrip.jsx exists at frontend/src/components/MonthlyStrip.jsx",
+        "Fetches annualScores(year) and groups daily data by month",
+        "Renders 12 month cards with month name, score, days tracked, SVG sparkline",
+        "Card color coded via scoreToColor, future months greyed-out",
+        "Component renders at bottom of Home page"
+      ],
+      "passes": false
     },
     {
       "id": "US-05",
-      "title": "Composite score calculation",
-      "description": "Score compuesto semanal y mensual derivado de los 4 dominios",
-      "passes": true,
-      "priority": 5,
+      "title": "Advanced Finance page with PieChart, AreaChart, budget sliders",
       "acceptanceCriteria": [
-        "GET /api/scores/weekly devuelve {week_score_0_100, domain_breakdown: {salud, foco, dinero, contenido}, days_with_data}",
-        "GET /api/scores/monthly?month=2026-06 devuelve {month_score, week_by_week, domain_averages}",
-        "GET /api/scores/annual?year=2026 devuelve array de 365 días con {date, score} para heatmap",
-        "Score diario = promedio ponderado igual de los 4 dominios (25% cada uno), escala 0-100",
-        "Score semanal = promedio de scores diarios de la semana con al menos 1 día de datos"
-      ]
+        "PieChart renders spending breakdown by category",
+        "Stacked AreaChart shows ingresos vs gastos over 6 months",
+        "BudgetSlider component with range input per category, persisted in localStorage",
+        "Savings rate percentage shown as stat",
+        "Add entry form always visible"
+      ],
+      "passes": false
     },
     {
       "id": "US-06",
-      "title": "React PWA frontend — Home + Charts",
-      "description": "Frontend React con Vite: pantalla Home con score, streak, radar chart y tendencia",
-      "passes": true,
-      "priority": 6,
+      "title": "Demo data seeder backend + Load Demo Data UI button",
       "acceptanceCriteria": [
-        "Directorio C:\\Users\\Alejo\\lifeos\\frontend existe con package.json de Vite + React",
-        "npm run build en frontend/ genera dist/ sin errores",
-        "Pantalla Home muestra: score del día (número 0-100), streak con ícono fuego, radar chart de 4 dominios",
-        "Radar chart usa datos del mes actual vs mes anterior (2 series)",
-        "Línea de tendencia (line chart) muestra scores de últimos 30 días",
-        "Diseño mobile-first responsive, funciona en pantalla de 375px de ancho"
-      ]
+        "backend/routers/demo.py exists with POST /api/demo-seed",
+        "Seeds finance entries for 2026-01 through 2026-06 with realistic Alejo-style amounts",
+        "Seeds ~68 check-ins over 90 days with realistic habit answers and computed scores",
+        "Seeds 3 financial goals with partial progress",
+        "api.js has demoSeed() method",
+        "Sidebar Load Demo Data button triggers the endpoint"
+      ],
+      "passes": false
     },
     {
       "id": "US-07",
-      "title": "Financial module",
-      "description": "Pantalla y API para ingresos/gastos, P&L bots y metas financieras",
-      "passes": true,
-      "priority": 7,
+      "title": "Annual page with ComposedChart + domain PieChart + lucide icons",
       "acceptanceCriteria": [
-        "POST /api/finance acepta {month, type (ingreso/gasto/bot_pnl), amount, category, description}",
-        "GET /api/finance/summary?month=2026-06 devuelve {ingresos_total, gastos_total, bot_pnl_total, saldo_neto}",
-        "POST /api/finance/goals y GET /api/finance/goals funcionan con {name, target_amount, current_amount, deadline}",
-        "Pantalla Finanzas en frontend muestra: resumen mensual con números, P&L por bot como tabla, barras de progreso de metas"
-      ]
-    },
-    {
-      "id": "US-08",
-      "title": "Push notifications (VAPID self-hosted)",
-      "description": "Notificaciones push diarias sin servicios externos",
-      "passes": true,
-      "priority": 8,
-      "acceptanceCriteria": [
-        "Script backend/generate_vapid.py genera VAPID keys y las guarda en backend/.env",
-        "POST /api/push/subscribe acepta {endpoint, keys: {p256dh, auth}} y guarda en push_subscriptions",
-        "POST /api/push/send-test envía notificación de prueba y retorna {sent: N, failed: 0}",
-        "backend/scheduler.py con APScheduler envía push diaria a horario configurable vía env var PUSH_HOUR (default 21)",
-        "Notificación incluye título 'LifeOS' y body con streak actual"
-      ]
-    },
-    {
-      "id": "US-09",
-      "title": "PWA manifest + service worker",
-      "description": "App installable desde Chrome mobile con service worker",
-      "passes": true,
-      "priority": 9,
-      "acceptanceCriteria": [
-        "frontend/public/manifest.json existe con: name, short_name, icons array, display: standalone, theme_color, background_color",
-        "frontend/public/sw.js existe con cache de assets estáticos (cache-first strategy)",
-        "index.html incluye <link rel=manifest href=/manifest.json> y <meta name=theme-color>",
-        "Service worker se registra en src/main.jsx sin errores en consola",
-        "App aparece como installable en Chrome mobile (banner Add to Home Screen)"
-      ]
-    },
-    {
-      "id": "US-10",
-      "title": "PM2 + deployment config",
-      "description": "LifeOS corre como proceso PM2 estable, backend sirve el frontend build",
-      "passes": true,
-      "priority": 10,
-      "acceptanceCriteria": [
-        "C:\\Users\\Alejo\\lifeos\\ecosystem.config.js define proceso 'lifeos' con script backend/main.py en puerto 3002",
-        "FastAPI sirve frontend/dist/ como StaticFiles en la ruta / (montado en app)",
-        "pm2 start ecosystem.config.js --interpreter python arranca el proceso y pm2 list muestra 'online'",
-        "C:\\Users\\Alejo\\lifeos\\README.md incluye instrucciones para apuntar ngrok al puerto 3002"
-      ]
+        "ComposedChart with Bar + Line trend replaces simple BarChart",
+        "PieChart shows per-domain average score for the year",
+        "Stat cards use lucide-react icons",
+        "Year selector covers 2024-2027"
+      ],
+      "passes": false
     }
   ]
 }
